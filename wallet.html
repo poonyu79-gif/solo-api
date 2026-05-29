@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>钱包 - SOLO API</title>
+    <meta name="description" content="SOLO API 钱包 - 账户充值、余额查询">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans SC', 'sans-serif'],
+                    },
+                    colors: {
+                        solo: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                            950: '#082f49',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        .gradient-text {
+            background: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 50%, #ec4899 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 50%, #ec4899 100%);
+        }
+        
+        .sidebar-item {
+            transition: all 0.2s ease;
+        }
+        
+        .sidebar-item:hover, .sidebar-item.active {
+            background: linear-gradient(90deg, rgba(14, 165, 233, 0.1) 0%, transparent 100%);
+            border-right: 3px solid #0ea5e9;
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px rgba(14, 165, 233, 0.1);
+        }
+        
+        .amount-btn.selected {
+            border-color: #0ea5e9;
+            background: rgba(14, 165, 233, 0.1);
+        }
+        
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100">
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-solo-50 to-purple-50 dark:from-gray-900 dark:to-gray-900 border-b border-gray-200 dark:border-gray-800">
+        <div class="flex items-center justify-between px-4 py-3">
+            <div class="flex items-center gap-3">
+                <button id="sidebarToggle" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg">
+                    <i data-lucide="menu" class="w-5 h-5 text-gray-600 dark:text-gray-400"></i>
+                </button>
+                <div class="w-10 h-10 rounded-full gradient-bg flex items-center justify-center text-white font-semibold">
+                    U
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <button class="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg relative">
+                    <i data-lucide="bell" class="w-5 h-5 text-gray-600 dark:text-gray-400"></i>
+                    <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                </button>
+                <button id="themeToggle" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg">
+                    <i data-lucide="sun" class="w-5 h-5 hidden dark:block text-gray-400"></i>
+                    <i data-lucide="moon" class="w-5 h-5 block dark:hidden text-gray-600"></i>
+                </button>
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center text-white text-sm font-medium">
+                        P
+                    </div>
+                    <button class="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded">
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-gray-500"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <div class="flex">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="w-64 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 flex flex-col fixed h-[calc(100vh-60px)] z-40 transform -translate-x-full lg:translate-x-0 transition-transform">
+            <!-- Logo -->
+            <div class="h-16 flex items-center px-6 border-b border-gray-200 dark:border-gray-800">
+                <div class="w-8 h-8 rounded-lg gradient-bg flex items-center justify-center mr-3">
+                    <i data-lucide="zap" class="w-5 h-5 text-white"></i>
+                </div>
+                <span class="text-lg font-bold gradient-text">SOLO API</span>
+            </div>
+            
+            <!-- Navigation -->
+            <nav class="flex-1 overflow-y-auto py-4">
+                <div class="px-4 mb-2 text-xs font-semibold text-gray-400 uppercase tracking-wider">控制台</div>
+                <a href="dashboard.html" class="sidebar-item flex items-center gap-3 px-4 py-3 text-gray-700 dark:text-gray-300">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span>数据看板</span>
+                </a>
+                
+                <div class="px-4 mt-6 mb-2 text-xs font-semibold text-gray-400 uppercase tracking-wider">账户</div>
+                <a href="wallet.html" class="sidebar-item active flex items-center gap-3 px-4 py-3 text-gray-700 dark:text-gray-300">
+                    <i data-lucide="wallet" class="w-5 h-5"></i>
+                    <span>钱包</span>
+                </a>
+                <a href="tokens.html" class="sidebar-item flex items-center gap-3 px-4 py-3 text-gray-700 dark:text-gray-300">
+                    <i data-lucide="key" class="w-5 h-5"></i>
+                    <span>API令牌</span>
+                </a>
+                <a href="settings.html" class="sidebar-item flex items-center gap-3 px-4 py-3 text-gray-700 dark:text-gray-300">
+                    <i data-lucide="user" class="w-5 h-5"></i>
+                    <span>个人设置</span>
+                </a>
+                
+                <div class="px-4 mt-6 mb-2 text-xs font-semibold text-gray-400 uppercase tracking-wider">资源</div>
+                <a href="index.html#models" class="sidebar-item flex items-center gap-3 px-4 py-3 text-gray-700 dark:text-gray-300">
+                    <i data-lucide="boxes" class="w-5 h-5"></i>
+                    <span>模型广场</span>
+                </a>
+                <a href="index.html" class="sidebar-item flex items-center gap-3 px-4 py-3 text-gray-700 dark:text-gray-300">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    <span>模型体验</span>
+                </a>
+                <a href="index.html#footer" class="sidebar-item flex items-center gap-3 px-4 py-3 text-gray-700 dark:text-gray-300">
+                    <i data-lucide="message-circle" class="w-5 h-5"></i>
+                    <span>联系我们</span>
+                </a>
+                <a href="index.html#docs" class="sidebar-item flex items-center gap-3 px-4 py-3 text-gray-700 dark:text-gray-300">
+                    <i data-lucide="book-open" class="w-5 h-5"></i>
+                    <span>API 文档</span>
+                </a>
+            </nav>
+            
+            <!-- User Profile -->
+            <div class="p-4 border-t border-gray-200 dark:border-gray-800">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full gradient-bg flex items-center justify-center text-white font-semibold">
+                        U
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-gray-900 dark:text-white truncate">user@example.com</p>
+                        <p class="text-xs text-gray-500">免费用户</p>
+                    </div>
+                    <button class="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg">
+                        <i data-lucide="log-out" class="w-5 h-5 text-gray-500"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="flex-1 lg:ml-64 p-4 lg:p-6">
+            <!-- Page Title -->
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">钱包</h2>
+            </div>
+            
+            <!-- Balance Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-5 card-hover">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="w-10 h-10 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
+                            <i data-lucide="wallet" class="w-5 h-5 text-green-600 dark:text-green-400"></i>
+                        </div>
+                        <span class="text-gray-600 dark:text-gray-400">当前余额</span>
+                    </div>
+                    <p class="text-3xl font-bold text-gray-900 dark:text-white">$<span id="balance">0.00</span></p>
+                </div>
+                
+                <div class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-5 card-hover">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+                            <i data-lucide="receipt" class="w-5 h-5 text-blue-600 dark:text-blue-400"></i>
+                        </div>
+                        <span class="text-gray-600 dark:text-gray-400">本月消费</span>
+                    </div>
+                    <p class="text-3xl font-bold text-gray-900 dark:text-white">$<span id="month-cost">0.00</span></p>
+                </div>
+                
+                <div class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-5 card-hover">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
+                            <i data-lucide="history" class="w-5 h-5 text-purple-600 dark:text-purple-400"></i>
+                        </div>
+                        <span class="text-gray-600 dark:text-gray-400">历史充值</span>
+                    </div>
+                    <p class="text-3xl font-bold text-gray-900 dark:text-white">$<span id="total-recharge">0.00</span></p>
+                </div>
+            </div>
+            
+            <!-- Recharge Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Recharge Options -->
+                <div class="lg:col-span-2 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">账户充值</h3>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                        <button onclick="selectAmount(10)" class="amount-btn p-4 rounded-xl border-2 border-gray-200 dark:border-gray-700 hover:border-solo-500 dark:hover:border-solo-500 transition-all text-center">
+                            <p class="text-2xl font-bold text-gray-900 dark:text-white">$10</p>
+                            <p class="text-xs text-gray-500 mt-1">约330万 tokens</p>
+                        </button>
+                        <button onclick="selectAmount(50)" class="amount-btn p-4 rounded-xl border-2 border-gray-200 dark:border-gray-700 hover:border-solo-500 dark:hover:border-solo-500 transition-all text-center">
+                            <p class="text-2xl font-bold text-gray-900 dark:text-white">$50</p>
+                            <p class="text-xs text-gray-500 mt-1">约1660万 tokens</p>
+                        </button>
+                        <button onclick="selectAmount(100)" class="amount-btn p-4 rounded-xl border-2 border-solo-500 bg-solo-50 dark:bg-solo-900/20 transition-all text-center">
+                            <p class="text-2xl font-bold text-solo-600">$100</p>
+                            <p class="text-xs text-gray-500 mt-1">约3330万 tokens</p>
+                            <span class="inline-block mt-2 px-2 py-0.5 text-xs bg-solo-500 text-white rounded">推荐</span>
+                        </button>
+                        <button onclick="selectAmount(500)" class="amount-btn p-4 rounded-xl border-2 border-gray-200 dark:border-gray-700 hover:border-solo-500 dark:hover:border-solo-500 transition-all text-center">
+                            <p class="text-2xl font-bold text-gray-900 dark:text-white">$500</p>
+                            <p class="text-xs text-gray-500 mt-1">约1.66亿 tokens</p>
+                        </button>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">自定义金额</label>
+                        <div class="relative">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500">$</span>
+                            <input type="number" id="custom-amount" placeholder="输入充值金额" class="w-full pl-8 pr-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 focus:outline-none focus:border-solo-500 dark:text-white">
+                        </div>
+                    </div>
+                    
+                    <button onclick="recharge()" class="w-full py-3 rounded-xl gradient-bg text-white font-semibold hover:shadow-lg transition-all">
+                        立即充值
+                    </button>
+                    
+                    <p class="text-xs text-gray-500 mt-4 text-center">
+                        支持支付宝、微信支付、银行卡等多种支付方式
+                    </p>
+                </div>
+                
+                <!-- Recharge History -->
+                <div class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">充值记录</h3>
+                    <div id="recharge-history" class="space-y-3">
+                        <p class="text-sm text-gray-500 text-center py-4">暂无充值记录</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Usage Tips -->
+            <div class="mt-6 bg-gradient-to-r from-solo-50 to-purple-50 dark:from-gray-800 dark:to-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
+                <h4 class="font-semibold text-gray-900 dark:text-white mb-2">💡 充值提示</h4>
+                <ul class="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+                    <li>• 充值金额将实时到账，可用于所有模型调用</li>
+                    <li>• 余额永不过期，可随时使用</li>
+                    <li>• 大额充值请联系客服获取专属优惠</li>
+                    <li>• 如需发票，请在充值后联系客服开具</li>
+                </ul>
+            </div>
+        </main>
+    </div>
+    
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+        
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const html = document.documentElement;
+        
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        html.classList.toggle('dark', currentTheme === 'dark');
+        
+        themeToggle.addEventListener('click', () => {
+            html.classList.toggle('dark');
+            const isDark = html.classList.contains('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            lucide.createIcons();
+        });
+        
+        // Sidebar Toggle (mobile)
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebar = document.getElementById('sidebar');
+        
+        sidebarToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('-translate-x-full');
+        });
+        
+        // Data from localStorage
+        let balance = parseFloat(localStorage.getItem('solo_balance') || '0');
+        let consumption = parseFloat(localStorage.getItem('solo_consumption') || '0');
+        let totalRecharge = parseFloat(localStorage.getItem('solo_total_recharge') || '0');
+        
+        function updateDataDisplay() {
+            document.getElementById('balance').textContent = balance.toFixed(2);
+            document.getElementById('month-cost').textContent = consumption.toFixed(2);
+            document.getElementById('total-recharge').textContent = totalRecharge.toFixed(2);
+        }
+        updateDataDisplay();
+        
+        // Recharge
+        let selectedAmount = 100;
+        
+        function selectAmount(amount) {
+            selectedAmount = amount;
+            document.querySelectorAll('.amount-btn').forEach(btn => {
+                btn.classList.remove('selected', 'border-solo-500', 'bg-solo-50', 'dark:bg-solo-900/20');
+                btn.classList.add('border-gray-200', 'dark:border-gray-700');
+            });
+            event.currentTarget.classList.remove('border-gray-200', 'dark:border-gray-700');
+            event.currentTarget.classList.add('selected', 'border-solo-500', 'bg-solo-50', 'dark:bg-solo-900/20');
+            document.getElementById('custom-amount').value = amount;
+        }
+        
+        function recharge() {
+            const customAmount = parseFloat(document.getElementById('custom-amount').value);
+            const amount = customAmount || selectedAmount;
+            
+            if (!amount || amount <= 0) {
+                alert('请输入有效的充值金额');
+                return;
+            }
+            
+            // Update balance
+            balance += amount;
+            totalRecharge += amount;
+            localStorage.setItem('solo_balance', balance.toString());
+            localStorage.setItem('solo_total_recharge', totalRecharge.toString());
+            
+            // Add to history
+            const history = document.getElementById('recharge-history');
+            const record = document.createElement('div');
+            record.className = 'flex items-center justify-between py-3 border-b border-gray-100 dark:border-gray-800 last:border-0';
+            record.innerHTML = `
+                <div>
+                    <p class="text-sm font-medium text-gray-900 dark:text-white">充值 $${amount}</p>
+                    <p class="text-xs text-gray-500">${new Date().toLocaleString('zh-CN')}</p>
+                </div>
+                <span class="text-sm text-green-600 font-medium">+$${amount.toFixed(2)}</span>
+            `;
+            
+            if (history.querySelector('p')) {
+                history.innerHTML = '';
+            }
+            history.insertBefore(record, history.firstChild);
+            
+            updateDataDisplay();
+            alert(`成功充值 $${amount.toFixed(2)}`);
+        }
+        
+        // Load history from localStorage
+        function loadHistory() {
+            const history = JSON.parse(localStorage.getItem('solo_recharge_history') || '[]');
+            const container = document.getElementById('recharge-history');
+            
+            if (history.length === 0) {
+                container.innerHTML = '<p class="text-sm text-gray-500 text-center py-4">暂无充值记录</p>';
+                return;
+            }
+            
+            container.innerHTML = history.map(item => `
+                <div class="flex items-center justify-between py-3 border-b border-gray-100 dark:border-gray-800 last:border-0">
+                    <div>
+                        <p class="text-sm font-medium text-gray-900 dark:text-white">充值 $${item.amount}</p>
+                        <p class="text-xs text-gray-500">${item.date}</p>
+                    </div>
+                    <span class="text-sm text-green-600 font-medium">+$${parseFloat(item.amount).toFixed(2)}</span>
+                </div>
+            `).join('');
+        }
+        
+        loadHistory();
+        lucide.createIcons();
+    </script>
+</body>
+</html>
