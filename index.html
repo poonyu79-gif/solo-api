@@ -261,7 +261,7 @@
                     </button>
                     
                     <!-- Login Button -->
-                    <a href="#login" class="hidden sm:flex items-center gap-2 px-5 py-2.5 rounded-lg bg-solo-600 hover:bg-solo-700 text-white text-sm font-medium transition-all hover:shadow-lg hover:shadow-solo-500/25">
+                    <a href="dashboard.html" class="hidden sm:flex items-center gap-2 px-5 py-2.5 rounded-lg bg-solo-600 hover:bg-solo-700 text-white text-sm font-medium transition-all hover:shadow-lg hover:shadow-solo-500/25">
                         <i data-lucide="log-in" class="w-4 h-4"></i>
                         登录 / 注册
                     </a>
@@ -622,97 +622,103 @@ response = openai.ChatCompletion.create(
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-16 scroll-reveal">
                 <h2 class="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-4">
-                    灵活的价格方案
+                    按量计费，透明定价
                 </h2>
                 <p class="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-                    按需付费，透明定价，无隐藏费用
+                    按实际Token使用量付费，无最低消费，无隐藏费用
                 </p>
             </div>
             
-            <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-                <!-- Free Plan -->
-                <div class="pricing-card p-8 rounded-2xl bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 scroll-reveal">
-                    <div class="mb-6">
-                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">体验版</h3>
-                        <p class="text-gray-500 dark:text-gray-400 text-sm">适合个人体验与测试</p>
-                    </div>
-                    <div class="mb-6">
-                        <span class="text-4xl font-bold text-gray-900 dark:text-white">¥0</span>
-                        <span class="text-gray-500 dark:text-gray-400">/月</span>
-                    </div>
-                    <ul class="space-y-3 mb-8">
-                        <li class="flex items-center gap-3 text-gray-600 dark:text-gray-400">
-                            <i data-lucide="check" class="w-5 h-5 text-green-500"></i>
-                            每月 10 元免费额度
-                        </li>
-                        <li class="flex items-center gap-3 text-gray-600 dark:text-gray-400">
-                            <i data-lucide="check" class="w-5 h-5 text-green-500"></i>
-                            基础模型支持
-                        </li>
-                        <li class="flex items-center gap-3 text-gray-600 dark:text-gray-400">
-                            <i data-lucide="check" class="w-5 h-5 text-green-500"></i>
-                            标准响应速度
-                        </li>
-                        <li class="flex items-center gap-3 text-gray-600 dark:text-gray-400">
-                            <i data-lucide="check" class="w-5 h-5 text-green-500"></i>
-                            社区支持
-                        </li>
-                    </ul>
-                    <button class="w-full py-3 rounded-xl border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
-                        免费开始
-                    </button>
-                </div>
-                
-                <!-- Pro Plan -->
+            <!-- Pricing Model Cards -->
+            <div class="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto mb-16">
+                <!-- Pay Per Use -->
                 <div class="pricing-card popular p-8 rounded-2xl bg-white dark:bg-gray-800 shadow-xl scroll-reveal">
                     <div class="mb-6">
-                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">专业版</h3>
-                        <p class="text-gray-500 dark:text-gray-400 text-sm">适合小型团队与项目</p>
+                        <div class="w-14 h-14 rounded-xl bg-solo-100 dark:bg-solo-900/30 flex items-center justify-center mb-4">
+                            <i data-lucide="gauge" class="w-7 h-7 text-solo-600 dark:text-solo-400"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">按量付费</h3>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm">用多少付多少，灵活经济</p>
                     </div>
                     <div class="mb-6">
-                        <span class="text-4xl font-bold gradient-text">¥49</span>
-                        <span class="text-gray-500 dark:text-gray-400">/月</span>
+                        <span class="text-3xl font-bold gradient-text">¥0.003</span>
+                        <span class="text-gray-500 dark:text-gray-400">/1K tokens 起</span>
                     </div>
                     <ul class="space-y-3 mb-8">
                         <li class="flex items-center gap-3 text-gray-600 dark:text-gray-400">
                             <i data-lucide="check" class="w-5 h-5 text-solo-500"></i>
-                            每月 200 元额度
+                            无月费，无最低消费
                         </li>
                         <li class="flex items-center gap-3 text-gray-600 dark:text-gray-400">
                             <i data-lucide="check" class="w-5 h-5 text-solo-500"></i>
-                            全部模型支持
+                            输入/输出分别计费
                         </li>
                         <li class="flex items-center gap-3 text-gray-600 dark:text-gray-400">
                             <i data-lucide="check" class="w-5 h-5 text-solo-500"></i>
-                            优先响应速度
+                            实时用量查询
                         </li>
                         <li class="flex items-center gap-3 text-gray-600 dark:text-gray-400">
                             <i data-lucide="check" class="w-5 h-5 text-solo-500"></i>
-                            详细用量统计
-                        </li>
-                        <li class="flex items-center gap-3 text-gray-600 dark:text-gray-400">
-                            <i data-lucide="check" class="w-5 h-5 text-solo-500"></i>
-                            邮件技术支持
+                            余额永不过期
                         </li>
                     </ul>
                     <button class="w-full py-3 rounded-xl gradient-bg text-white font-medium hover:shadow-lg hover:shadow-solo-500/25 transition-all">
-                        立即升级
+                        立即开始
+                    </button>
+                </div>
+                
+                <!-- Package Plan -->
+                <div class="pricing-card p-8 rounded-2xl bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 scroll-reveal">
+                    <div class="mb-6">
+                        <div class="w-14 h-14 rounded-xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center mb-4">
+                            <i data-lucide="package" class="w-7 h-7 text-purple-600 dark:text-purple-400"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">流量包</h3>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm">预购更优惠，适合稳定业务</p>
+                    </div>
+                    <div class="mb-6">
+                        <span class="text-3xl font-bold text-gray-900 dark:text-white">9.5折</span>
+                        <span class="text-gray-500 dark:text-gray-400">起</span>
+                    </div>
+                    <ul class="space-y-3 mb-8">
+                        <li class="flex items-center gap-3 text-gray-600 dark:text-gray-400">
+                            <i data-lucide="check" class="w-5 h-5 text-green-500"></i>
+                            1亿 tokens 流量包
+                        </li>
+                        <li class="flex items-center gap-3 text-gray-600 dark:text-gray-400">
+                            <i data-lucide="check" class="w-5 h-5 text-green-500"></i>
+                            10亿 tokens 享9折
+                        </li>
+                        <li class="flex items-center gap-3 text-gray-600 dark:text-gray-400">
+                            <i data-lucide="check" class="w-5 h-5 text-green-500"></i>
+                            100亿 tokens 享8折
+                        </li>
+                        <li class="flex items-center gap-3 text-gray-600 dark:text-gray-400">
+                            <i data-lucide="check" class="w-5 h-5 text-green-500"></i>
+                            流量包永不过期
+                        </li>
+                    </ul>
+                    <button class="w-full py-3 rounded-xl border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+                        购买流量包
                     </button>
                 </div>
                 
                 <!-- Enterprise Plan -->
                 <div class="pricing-card p-8 rounded-2xl bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 scroll-reveal">
                     <div class="mb-6">
-                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">企业版</h3>
-                        <p class="text-gray-500 dark:text-gray-400 text-sm">适合大型企业定制</p>
+                        <div class="w-14 h-14 rounded-xl bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center mb-4">
+                            <i data-lucide="building-2" class="w-7 h-7 text-indigo-600 dark:text-indigo-400"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">企业定制</h3>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm">专属方案，专属服务</p>
                     </div>
                     <div class="mb-6">
-                        <span class="text-4xl font-bold text-gray-900 dark:text-white">定制</span>
+                        <span class="text-3xl font-bold text-gray-900 dark:text-white">面议</span>
                     </div>
                     <ul class="space-y-3 mb-8">
                         <li class="flex items-center gap-3 text-gray-600 dark:text-gray-400">
                             <i data-lucide="check" class="w-5 h-5 text-green-500"></i>
-                            无限额度
+                            专属折扣（最高7折）
                         </li>
                         <li class="flex items-center gap-3 text-gray-600 dark:text-gray-400">
                             <i data-lucide="check" class="w-5 h-5 text-green-500"></i>
@@ -720,21 +726,143 @@ response = openai.ChatCompletion.create(
                         </li>
                         <li class="flex items-center gap-3 text-gray-600 dark:text-gray-400">
                             <i data-lucide="check" class="w-5 h-5 text-green-500"></i>
-                            SLA 保障
+                            SLA 99.99% 保障
                         </li>
                         <li class="flex items-center gap-3 text-gray-600 dark:text-gray-400">
                             <i data-lucide="check" class="w-5 h-5 text-green-500"></i>
-                            7×24 技术支持
-                        </li>
-                        <li class="flex items-center gap-3 text-gray-600 dark:text-gray-400">
-                            <i data-lucide="check" class="w-5 h-5 text-green-500"></i>
-                            私有化部署选项
+                            7×24 专属技术支持
                         </li>
                     </ul>
                     <button class="w-full py-3 rounded-xl border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
                         联系销售
                     </button>
                 </div>
+            </div>
+            
+            <!-- Model Pricing Table -->
+            <div class="max-w-6xl mx-auto scroll-reveal">
+                <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-8 text-center">模型价格表</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-gray-200 dark:border-gray-700">
+                                <th class="py-4 px-4 font-semibold text-gray-900 dark:text-white">模型</th>
+                                <th class="py-4 px-4 font-semibold text-gray-900 dark:text-white text-right">输入价格</th>
+                                <th class="py-4 px-4 font-semibold text-gray-900 dark:text-white text-right">输出价格</th>
+                                <th class="py-4 px-4 font-semibold text-gray-900 dark:text-white text-center">类型</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-sm">
+                            <!-- OpenAI Models -->
+                            <tr class="border-b border-gray-100 dark:border-gray-800">
+                                <td class="py-4 px-4">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-green-500"></span>
+                                        <span class="font-medium text-gray-900 dark:text-white">GPT-4o</span>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-4 text-right text-gray-600 dark:text-gray-400">¥0.0375/1K tokens</td>
+                                <td class="py-4 px-4 text-right text-gray-600 dark:text-gray-400">¥0.1125/1K tokens</td>
+                                <td class="py-4 px-4 text-center"><span class="px-2 py-1 rounded-full bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-xs">对话</span></td>
+                            </tr>
+                            <tr class="border-b border-gray-100 dark:border-gray-800">
+                                <td class="py-4 px-4">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-green-500"></span>
+                                        <span class="font-medium text-gray-900 dark:text-white">GPT-4o-mini</span>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-4 text-right text-gray-600 dark:text-gray-400">¥0.0023/1K tokens</td>
+                                <td class="py-4 px-4 text-right text-gray-600 dark:text-gray-400">¥0.0075/1K tokens</td>
+                                <td class="py-4 px-4 text-center"><span class="px-2 py-1 rounded-full bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-xs">对话</span></td>
+                            </tr>
+                            <tr class="border-b border-gray-100 dark:border-gray-800">
+                                <td class="py-4 px-4">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-green-500"></span>
+                                        <span class="font-medium text-gray-900 dark:text-white">o1-preview</span>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-4 text-right text-gray-600 dark:text-gray-400">¥0.0225/1K tokens</td>
+                                <td class="py-4 px-4 text-right text-gray-600 dark:text-gray-400">¥0.135/1K tokens</td>
+                                <td class="py-4 px-4 text-center"><span class="px-2 py-1 rounded-full bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-xs">对话</span></td>
+                            </tr>
+                            <!-- Anthropic Models -->
+                            <tr class="border-b border-gray-100 dark:border-gray-800">
+                                <td class="py-4 px-4">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-orange-500"></span>
+                                        <span class="font-medium text-gray-900 dark:text-white">Claude 3.5 Sonnet</span>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-4 text-right text-gray-600 dark:text-gray-400">¥0.045/1K tokens</td>
+                                <td class="py-4 px-4 text-right text-gray-600 dark:text-gray-400">¥0.135/1K tokens</td>
+                                <td class="py-4 px-4 text-center"><span class="px-2 py-1 rounded-full bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400 text-xs">对话</span></td>
+                            </tr>
+                            <tr class="border-b border-gray-100 dark:border-gray-800">
+                                <td class="py-4 px-4">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-orange-500"></span>
+                                        <span class="font-medium text-gray-900 dark:text-white">Claude 3 Opus</span>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-4 text-right text-gray-600 dark:text-gray-400">¥0.225/1K tokens</td>
+                                <td class="py-4 px-4 text-right text-gray-600 dark:text-gray-400">¥1.125/1K tokens</td>
+                                <td class="py-4 px-4 text-center"><span class="px-2 py-1 rounded-full bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400 text-xs">对话</span></td>
+                            </tr>
+                            <!-- Google Models -->
+                            <tr class="border-b border-gray-100 dark:border-gray-800">
+                                <td class="py-4 px-4">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                                        <span class="font-medium text-gray-900 dark:text-white">Gemini 1.5 Pro</span>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-4 text-right text-gray-600 dark:text-gray-400">¥0.0525/1K tokens</td>
+                                <td class="py-4 px-4 text-right text-gray-600 dark:text-gray-400">¥0.1575/1K tokens</td>
+                                <td class="py-4 px-4 text-center"><span class="px-2 py-1 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 text-xs">对话</span></td>
+                            </tr>
+                            <tr class="border-b border-gray-100 dark:border-gray-800">
+                                <td class="py-4 px-4">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                                        <span class="font-medium text-gray-900 dark:text-white">Gemini 1.5 Flash</span>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-4 text-right text-gray-600 dark:text-gray-400">¥0.0034/1K tokens</td>
+                                <td class="py-4 px-4 text-right text-gray-600 dark:text-gray-400">¥0.0135/1K tokens</td>
+                                <td class="py-4 px-4 text-center"><span class="px-2 py-1 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 text-xs">对话</span></td>
+                            </tr>
+                            <!-- Other Models -->
+                            <tr class="border-b border-gray-100 dark:border-gray-800">
+                                <td class="py-4 px-4">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-purple-500"></span>
+                                        <span class="font-medium text-gray-900 dark:text-white">DeepSeek V3</span>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-4 text-right text-gray-600 dark:text-gray-400">¥0.0015/1K tokens</td>
+                                <td class="py-4 px-4 text-right text-gray-600 dark:text-gray-400">¥0.0015/1K tokens</td>
+                                <td class="py-4 px-4 text-center"><span class="px-2 py-1 rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400 text-xs">对话</span></td>
+                            </tr>
+                            <tr class="border-b border-gray-100 dark:border-gray-800">
+                                <td class="py-4 px-4">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-purple-500"></span>
+                                        <span class="font-medium text-gray-900 dark:text-white">DeepSeek R1</span>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-4 text-right text-gray-600 dark:text-gray-400">¥0.003/1K tokens</td>
+                                <td class="py-4 px-4 text-right text-gray-600 dark:text-gray-400">¥0.003/1K tokens</td>
+                                <td class="py-4 px-4 text-center"><span class="px-2 py-1 rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400 text-xs">对话</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-center text-sm text-gray-500 dark:text-gray-400 mt-6">
+                    * 以上价格为参考价，实际价格可能因市场调整。所有价格已包含50%服务费用。
+                    <a href="#all-pricing" class="text-solo-600 dark:text-solo-400 hover:underline">查看完整价格表 →</a>
+                </p>
             </div>
         </div>
     </section>
