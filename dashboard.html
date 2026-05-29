@@ -3,17 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SOLO API - 管理后台</title>
-    <meta name="description" content="SOLO API 管理后台 - 用量统计、API Key管理、账单查询">
+    <title>数据看板 - SOLO API</title>
+    <meta name="description" content="SOLO API 数据看板 - 账户余额、用量统计、签到日历">
     
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    
-    <!-- Chart.js for analytics -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -78,14 +75,6 @@
             box-shadow: 0 10px 40px rgba(14, 165, 233, 0.1);
         }
         
-        .tab-content {
-            display: none;
-        }
-        
-        .tab-content.active {
-            display: block;
-        }
-        
         /* Scrollbar styling */
         ::-webkit-scrollbar {
             width: 6px;
@@ -104,12 +93,87 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #a8a8a8;
         }
+        
+        /* Calendar day styles */
+        .calendar-day {
+            transition: all 0.2s ease;
+        }
+        
+        .calendar-day:hover {
+            background: rgba(14, 165, 233, 0.1);
+        }
+        
+        .calendar-day.checked {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+        
+        .calendar-day.today {
+            border: 2px solid #0ea5e9;
+        }
+        
+        /* FAQ accordion */
+        .faq-item {
+            transition: all 0.3s ease;
+        }
+        
+        .faq-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+        
+        .faq-item.open .faq-content {
+            max-height: 200px;
+        }
+        
+        .faq-item.open .faq-icon {
+            transform: rotate(180deg);
+        }
+        
+        /* Notification scroll */
+        .notification-scroll {
+            max-height: 300px;
+            overflow-y: auto;
+        }
     </style>
 </head>
 <body class="font-sans antialiased bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100">
-    <div class="flex h-screen overflow-hidden">
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-solo-50 to-purple-50 dark:from-gray-900 dark:to-gray-900 border-b border-gray-200 dark:border-gray-800">
+        <div class="flex items-center justify-between px-4 py-3">
+            <div class="flex items-center gap-3">
+                <button id="sidebarToggle" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg">
+                    <i data-lucide="menu" class="w-5 h-5 text-gray-600 dark:text-gray-400"></i>
+                </button>
+                <div class="w-10 h-10 rounded-full gradient-bg flex items-center justify-center text-white font-semibold">
+                    U
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <button class="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg relative">
+                    <i data-lucide="bell" class="w-5 h-5 text-gray-600 dark:text-gray-400"></i>
+                    <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                </button>
+                <button id="themeToggle" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg">
+                    <i data-lucide="sun" class="w-5 h-5 hidden dark:block text-gray-400"></i>
+                    <i data-lucide="moon" class="w-5 h-5 block dark:hidden text-gray-600"></i>
+                </button>
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center text-white text-sm font-medium">
+                        P
+                    </div>
+                    <button class="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded">
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-gray-500"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <div class="flex">
         <!-- Sidebar -->
-        <aside class="w-64 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 flex flex-col">
+        <aside id="sidebar" class="w-64 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 flex flex-col fixed h-[calc(100vh-60px)] z-40 transform -translate-x-full lg:translate-x-0 transition-transform">
             <!-- Logo -->
             <div class="h-16 flex items-center px-6 border-b border-gray-200 dark:border-gray-800">
                 <div class="w-8 h-8 rounded-lg gradient-bg flex items-center justify-center mr-3">
@@ -120,30 +184,42 @@
             
             <!-- Navigation -->
             <nav class="flex-1 overflow-y-auto py-4">
-                <div class="px-4 mb-2 text-xs font-semibold text-gray-400 uppercase tracking-wider">概览</div>
-                <a href="#" class="sidebar-item active flex items-center gap-3 px-4 py-3 text-gray-700 dark:text-gray-300" onclick="showTab('overview')">
+                <div class="px-4 mb-2 text-xs font-semibold text-gray-400 uppercase tracking-wider">控制台</div>
+                <a href="javascript:void(0)" class="sidebar-item active flex items-center gap-3 px-4 py-3 text-gray-700 dark:text-gray-300">
                     <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
-                    <span>控制台</span>
+                    <span>数据看板</span>
                 </a>
                 
-                <div class="px-4 mt-6 mb-2 text-xs font-semibold text-gray-400 uppercase tracking-wider">管理</div>
-                <a href="#" class="sidebar-item flex items-center gap-3 px-4 py-3 text-gray-700 dark:text-gray-300" onclick="showTab('keys')">
+                <div class="px-4 mt-6 mb-2 text-xs font-semibold text-gray-400 uppercase tracking-wider">账户</div>
+                <a href="javascript:void(0)" class="sidebar-item flex items-center gap-3 px-4 py-3 text-gray-700 dark:text-gray-300" onclick="showPage('wallet')">
+                    <i data-lucide="wallet" class="w-5 h-5"></i>
+                    <span>钱包</span>
+                </a>
+                <a href="javascript:void(0)" class="sidebar-item flex items-center gap-3 px-4 py-3 text-gray-700 dark:text-gray-300" onclick="showPage('tokens')">
                     <i data-lucide="key" class="w-5 h-5"></i>
-                    <span>API Keys</span>
+                    <span>API令牌</span>
                 </a>
-                <a href="#" class="sidebar-item flex items-center gap-3 px-4 py-3 text-gray-700 dark:text-gray-300" onclick="showTab('usage')">
-                    <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
-                    <span>用量统计</span>
-                </a>
-                <a href="#" class="sidebar-item flex items-center gap-3 px-4 py-3 text-gray-700 dark:text-gray-300" onclick="showTab('billing')">
-                    <i data-lucide="credit-card" class="w-5 h-5"></i>
-                    <span>账单充值</span>
+                <a href="javascript:void(0)" class="sidebar-item flex items-center gap-3 px-4 py-3 text-gray-700 dark:text-gray-300" onclick="showPage('settings')">
+                    <i data-lucide="user" class="w-5 h-5"></i>
+                    <span>个人设置</span>
                 </a>
                 
-                <div class="px-4 mt-6 mb-2 text-xs font-semibold text-gray-400 uppercase tracking-wider">设置</div>
-                <a href="#" class="sidebar-item flex items-center gap-3 px-4 py-3 text-gray-700 dark:text-gray-300" onclick="showTab('settings')">
-                    <i data-lucide="settings" class="w-5 h-5"></i>
-                    <span>账户设置</span>
+                <div class="px-4 mt-6 mb-2 text-xs font-semibold text-gray-400 uppercase tracking-wider">资源</div>
+                <a href="javascript:void(0)" class="sidebar-item flex items-center gap-3 px-4 py-3 text-gray-700 dark:text-gray-300" onclick="showPage('models')">
+                    <i data-lucide="boxes" class="w-5 h-5"></i>
+                    <span>模型广场</span>
+                </a>
+                <a href="javascript:void(0)" class="sidebar-item flex items-center gap-3 px-4 py-3 text-gray-700 dark:text-gray-300" onclick="showPage('playground')">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    <span>模型体验</span>
+                </a>
+                <a href="javascript:void(0)" class="sidebar-item flex items-center gap-3 px-4 py-3 text-gray-700 dark:text-gray-300" onclick="showPage('contact')">
+                    <i data-lucide="message-circle" class="w-5 h-5"></i>
+                    <span>联系我们</span>
+                </a>
+                <a href="javascript:void(0)" class="sidebar-item flex items-center gap-3 px-4 py-3 text-gray-700 dark:text-gray-300" onclick="showPage('docs')">
+                    <i data-lucide="book-open" class="w-5 h-5"></i>
+                    <span>API 文档</span>
                 </a>
             </nav>
             
@@ -165,342 +241,272 @@
         </aside>
         
         <!-- Main Content -->
-        <main class="flex-1 overflow-y-auto">
-            <!-- Header -->
-            <header class="h-16 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between px-8">
-                <h1 class="text-xl font-semibold text-gray-900 dark:text-white" id="page-title">控制台</h1>
-                <div class="flex items-center gap-4">
-                    <button class="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg relative">
-                        <i data-lucide="bell" class="w-5 h-5 text-gray-600 dark:text-gray-400"></i>
-                        <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+        <main class="flex-1 lg:ml-64 p-4 lg:p-6">
+            <!-- Greeting -->
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+                    <span id="greeting-emoji">👋</span> <span id="greeting-text">晚上好</span>, <span class="gradient-text">user</span>
+                </h2>
+                <div class="flex items-center gap-2">
+                    <button class="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg">
+                        <i data-lucide="search" class="w-5 h-5 text-gray-500"></i>
                     </button>
-                    <button id="themeToggle" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg">
-                        <i data-lucide="sun" class="w-5 h-5 hidden dark:block text-gray-400"></i>
-                        <i data-lucide="moon" class="w-5 h-5 block dark:hidden text-gray-600"></i>
+                    <button onclick="refreshData()" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg">
+                        <i data-lucide="refresh-cw" class="w-5 h-5 text-gray-500"></i>
                     </button>
                 </div>
-            </header>
+            </div>
             
-            <!-- Content Area -->
-            <div class="p-8">
-                <!-- Overview Tab -->
-                <div id="overview" class="tab-content active">
-                    <!-- Stats Cards -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-                        <div class="card-hover bg-white dark:bg-gray-900 rounded-xl p-6 border border-gray-200 dark:border-gray-800">
-                            <div class="flex items-center justify-between mb-4">
-                                <div class="w-12 h-12 rounded-xl bg-solo-100 dark:bg-solo-900/30 flex items-center justify-center">
-                                    <i data-lucide="wallet" class="w-6 h-6 text-solo-600 dark:text-solo-400"></i>
-                                </div>
-                                <span class="text-xs font-medium text-green-600 bg-green-100 dark:bg-green-900/30 px-2 py-1 rounded-full">可用</span>
-                            </div>
-                            <p class="text-sm text-gray-500 dark:text-gray-400 mb-1">账户余额</p>
-                            <p class="text-2xl font-bold text-gray-900 dark:text-white">¥<span id="balance">0.00</span></p>
+            <!-- Data Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <!-- Account Data Card -->
+                <div class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-5 card-hover">
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-8 h-8 rounded-lg bg-solo-100 dark:bg-solo-900/30 flex items-center justify-center">
+                            <i data-lucide="folder" class="w-4 h-4 text-solo-600 dark:text-solo-400"></i>
                         </div>
-                        
-                        <div class="card-hover bg-white dark:bg-gray-900 rounded-xl p-6 border border-gray-200 dark:border-gray-800">
-                            <div class="flex items-center justify-between mb-4">
-                                <div class="w-12 h-12 rounded-xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
-                                    <i data-lucide="coins" class="w-6 h-6 text-purple-600 dark:text-purple-400"></i>
-                                </div>
-                                <span class="text-xs font-medium text-gray-500">本月</span>
-                            </div>
-                            <p class="text-sm text-gray-500 dark:text-gray-400 mb-1">Token消耗</p>
-                            <p class="text-2xl font-bold text-gray-900 dark:text-white"><span id="token-usage">0</span></p>
-                        </div>
-                        
-                        <div class="card-hover bg-white dark:bg-gray-900 rounded-xl p-6 border border-gray-200 dark:border-gray-800">
-                            <div class="flex items-center justify-between mb-4">
-                                <div class="w-12 h-12 rounded-xl bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-                                    <i data-lucide="receipt" class="w-6 h-6 text-green-600 dark:text-green-400"></i>
-                                </div>
-                                <span class="text-xs font-medium text-gray-500">本月</span>
-                            </div>
-                            <p class="text-sm text-gray-500 dark:text-gray-400 mb-1">消费金额</p>
-                            <p class="text-2xl font-bold text-gray-900 dark:text-white">¥<span id="month-cost">0.00</span></p>
-                        </div>
-                        
-                        <div class="card-hover bg-white dark:bg-gray-900 rounded-xl p-6 border border-gray-200 dark:border-gray-800">
-                            <div class="flex items-center justify-between mb-4">
-                                <div class="w-12 h-12 rounded-xl bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center">
-                                    <i data-lucide="activity" class="w-6 h-6 text-orange-600 dark:text-orange-400"></i>
-                                </div>
-                                <span class="text-xs font-medium text-green-600 bg-green-100 dark:bg-green-900/30 px-2 py-1 rounded-full">正常</span>
-                            </div>
-                            <p class="text-sm text-gray-500 dark:text-gray-400 mb-1">API调用</p>
-                            <p class="text-2xl font-bold text-gray-900 dark:text-white"><span id="api-calls">0</span></p>
-                        </div>
+                        <h3 class="font-semibold text-gray-900 dark:text-white">账户数据</h3>
                     </div>
-                    
-                    <!-- Charts Section -->
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-                        <div class="bg-white dark:bg-gray-900 rounded-xl p-6 border border-gray-200 dark:border-gray-800">
-                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Token使用趋势</h3>
-                            <canvas id="usageChart" height="200"></canvas>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+                                    <i data-lucide="wallet" class="w-5 h-5 text-blue-600 dark:text-blue-400"></i>
+                                </div>
+                                <span class="text-gray-600 dark:text-gray-400">当前余额</span>
+                            </div>
+                            <span class="text-xl font-bold text-gray-900 dark:text-white">$<span id="balance">0.00</span></span>
                         </div>
-                        <div class="bg-white dark:bg-gray-900 rounded-xl p-6 border border-gray-200 dark:border-gray-800">
-                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">模型使用分布</h3>
-                            <canvas id="modelChart" height="200"></canvas>
-                        </div>
-                    </div>
-                    
-                    <!-- Quick Actions -->
-                    <div class="bg-white dark:bg-gray-900 rounded-xl p-6 border border-gray-200 dark:border-gray-800">
-                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">快捷操作</h3>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <button onclick="showTab('keys')" class="flex items-center gap-3 p-4 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-solo-500 dark:hover:border-solo-500 transition-all text-left">
-                                <div class="w-10 h-10 rounded-lg bg-solo-100 dark:bg-solo-900/30 flex items-center justify-center">
-                                    <i data-lucide="plus" class="w-5 h-5 text-solo-600"></i>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
+                                    <i data-lucide="bar-chart-3" class="w-5 h-5 text-purple-600 dark:text-purple-400"></i>
                                 </div>
-                                <div>
-                                    <p class="font-medium text-gray-900 dark:text-white">创建API Key</p>
-                                    <p class="text-sm text-gray-500">生成新的访问密钥</p>
-                                </div>
-                            </button>
-                            <button onclick="showTab('billing')" class="flex items-center gap-3 p-4 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-solo-500 dark:hover:border-solo-500 transition-all text-left">
-                                <div class="w-10 h-10 rounded-lg bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-                                    <i data-lucide="plus-circle" class="w-5 h-5 text-green-600"></i>
-                                </div>
-                                <div>
-                                    <p class="font-medium text-gray-900 dark:text-white">账户充值</p>
-                                    <p class="text-sm text-gray-500">充值账户余额</p>
-                                </div>
-                            </button>
-                            <a href="index.html" target="_blank" class="flex items-center gap-3 p-4 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-solo-500 dark:hover:border-solo-500 transition-all text-left">
-                                <div class="w-10 h-10 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
-                                    <i data-lucide="external-link" class="w-5 h-5 text-purple-600"></i>
-                                </div>
-                                <div>
-                                    <p class="font-medium text-gray-900 dark:text-white">查看文档</p>
-                                    <p class="text-sm text-gray-500">API接入指南</p>
-                                </div>
-                            </a>
+                                <span class="text-gray-600 dark:text-gray-400">历史消耗</span>
+                            </div>
+                            <span class="text-xl font-bold text-gray-900 dark:text-white">$<span id="consumption">0.00</span></span>
                         </div>
                     </div>
                 </div>
                 
-                <!-- API Keys Tab -->
-                <div id="keys" class="tab-content">
-                    <div class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800">
-                        <div class="p-6 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between">
-                            <div>
-                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">API Keys</h3>
-                                <p class="text-sm text-gray-500 mt-1">管理您的API访问密钥</p>
+                <!-- Usage Statistics Card -->
+                <div class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-5 card-hover">
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-8 h-8 rounded-lg bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
+                            <i data-lucide="activity" class="w-4 h-4 text-green-600 dark:text-green-400"></i>
+                        </div>
+                        <h3 class="font-semibold text-gray-900 dark:text-white">使用统计</h3>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-teal-100 dark:bg-teal-900/30 flex items-center justify-center">
+                                    <i data-lucide="send" class="w-5 h-5 text-teal-600 dark:text-teal-400"></i>
+                                </div>
+                                <span class="text-gray-600 dark:text-gray-400">请求次数</span>
                             </div>
-                            <button onclick="createApiKey()" class="px-4 py-2 rounded-lg gradient-bg text-white font-medium hover:shadow-lg transition-all flex items-center gap-2">
-                                <i data-lucide="plus" class="w-4 h-4"></i>
-                                创建Key
+                            <span class="text-xl font-bold text-gray-900 dark:text-white"><span id="requests">0</span></span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center">
+                                    <i data-lucide="line-chart" class="w-5 h-5 text-orange-600 dark:text-orange-400"></i>
+                                </div>
+                                <span class="text-gray-600 dark:text-gray-400">Token消耗</span>
+                            </div>
+                            <span class="text-xl font-bold text-gray-900 dark:text-white"><span id="tokens">0</span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Calendar and Notifications -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
+                <!-- Sign-in Calendar -->
+                <div class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-5">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-semibold text-gray-900 dark:text-white">签到日历</h3>
+                        <div class="flex items-center gap-2">
+                            <button onclick="prevMonth()" class="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded">
+                                <i data-lucide="chevron-left" class="w-4 h-4 text-gray-500"></i>
+                            </button>
+                            <span id="calendar-month" class="text-sm font-medium text-gray-700 dark:text-gray-300">2026年5月</span>
+                            <button onclick="nextMonth()" class="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded">
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-gray-500"></i>
                             </button>
                         </div>
-                        <div class="p-6">
-                            <div id="api-keys-list" class="space-y-4">
-                                <!-- API Keys will be rendered here -->
-                                <div class="text-center py-12 text-gray-500">
-                                    <i data-lucide="key" class="w-12 h-12 mx-auto mb-4 opacity-50"></i>
-                                    <p>暂无API Keys，点击上方按钮创建</p>
-                                </div>
-                            </div>
-                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <button onclick="goToToday()" class="px-3 py-1 text-xs bg-solo-100 dark:bg-solo-900/30 text-solo-600 dark:text-solo-400 rounded-lg hover:bg-solo-200 dark:hover:bg-solo-900/50 transition">今天</button>
+                    </div>
+                    <div class="grid grid-cols-7 gap-1 text-center mb-2">
+                        <div class="text-xs font-medium text-gray-500 py-2">周日</div>
+                        <div class="text-xs font-medium text-gray-500 py-2">周一</div>
+                        <div class="text-xs font-medium text-gray-500 py-2">周二</div>
+                        <div class="text-xs font-medium text-gray-500 py-2">周三</div>
+                        <div class="text-xs font-medium text-gray-500 py-2">周四</div>
+                        <div class="text-xs font-medium text-gray-500 py-2">周五</div>
+                        <div class="text-xs font-medium text-gray-500 py-2">周六</div>
+                    </div>
+                    <div id="calendar-grid" class="grid grid-cols-7 gap-1">
+                        <!-- Calendar days will be rendered here -->
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+                        <p class="text-sm text-gray-600 dark:text-gray-400">
+                            本月签到: <span id="sign-count" class="font-semibold text-green-600">0</span> 天
+                        </p>
                     </div>
                 </div>
                 
-                <!-- Usage Tab -->
-                <div id="usage" class="tab-content">
-                    <div class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6">
-                        <div class="flex items-center justify-between mb-6">
-                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">用量明细</h3>
-                            <div class="flex items-center gap-2">
-                                <select class="px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm">
-                                    <option>最近7天</option>
-                                    <option>最近30天</option>
-                                    <option>本月</option>
-                                    <option>上月</option>
-                                </select>
-                                <button class="px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 text-sm">
-                                    <i data-lucide="download" class="w-4 h-4"></i>
-                                </button>
-                            </div>
+                <!-- Notifications -->
+                <div class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-5">
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-8 h-8 rounded-lg bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
+                            <i data-lucide="bell-ring" class="w-4 h-4 text-red-600 dark:text-red-400"></i>
                         </div>
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left">
-                                <thead>
-                                    <tr class="border-b border-gray-200 dark:border-gray-700">
-                                        <th class="py-3 px-4 font-medium text-gray-700 dark:text-gray-300">时间</th>
-                                        <th class="py-3 px-4 font-medium text-gray-700 dark:text-gray-300">模型</th>
-                                        <th class="py-3 px-4 font-medium text-gray-700 dark:text-gray-300 text-right">输入Tokens</th>
-                                        <th class="py-3 px-4 font-medium text-gray-700 dark:text-gray-300 text-right">输出Tokens</th>
-                                        <th class="py-3 px-4 font-medium text-gray-700 dark:text-gray-300 text-right">费用</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="usage-table-body" class="text-sm">
-                                    <tr>
-                                        <td colspan="5" class="py-12 text-center text-gray-500">
-                                            暂无使用记录
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
+                        <h3 class="font-semibold text-gray-900 dark:text-white">公告通知</h3>
                     </div>
-                </div>
-                
-                <!-- Billing Tab -->
-                <div id="billing" class="tab-content">
-                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                        <!-- Recharge Card -->
-                        <div class="lg:col-span-2 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6">
-                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">账户充值</h3>
-                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-                                <button onclick="selectAmount(50)" class="amount-btn p-4 rounded-xl border-2 border-gray-200 dark:border-gray-700 hover:border-solo-500 dark:hover:border-solo-500 transition-all text-center">
-                                    <p class="text-2xl font-bold text-gray-900 dark:text-white">¥50</p>
-                                    <p class="text-xs text-gray-500 mt-1">约1660万 tokens</p>
-                                </button>
-                                <button onclick="selectAmount(100)" class="amount-btn p-4 rounded-xl border-2 border-gray-200 dark:border-gray-700 hover:border-solo-500 dark:hover:border-solo-500 transition-all text-center">
-                                    <p class="text-2xl font-bold text-gray-900 dark:text-white">¥100</p>
-                                    <p class="text-xs text-gray-500 mt-1">约3330万 tokens</p>
-                                </button>
-                                <button onclick="selectAmount(200)" class="amount-btn p-4 rounded-xl border-2 border-solo-500 bg-solo-50 dark:bg-solo-900/20 transition-all text-center">
-                                    <p class="text-2xl font-bold text-solo-600">¥200</p>
-                                    <p class="text-xs text-gray-500 mt-1">约6660万 tokens</p>
-                                    <span class="inline-block mt-2 px-2 py-0.5 text-xs bg-solo-500 text-white rounded">推荐</span>
-                                </button>
-                                <button onclick="selectAmount(500)" class="amount-btn p-4 rounded-xl border-2 border-gray-200 dark:border-gray-700 hover:border-solo-500 dark:hover:border-solo-500 transition-all text-center">
-                                    <p class="text-2xl font-bold text-gray-900 dark:text-white">¥500</p>
-                                    <p class="text-xs text-gray-500 mt-1">约1.66亿 tokens</p>
-                                </button>
+                    <div class="notification-scroll space-y-3">
+                        <div class="flex items-start gap-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 transition cursor-pointer">
+                            <div class="w-2 h-2 rounded-full bg-green-500 mt-2"></div>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-gray-900 dark:text-white">模型上架：claude-opus-4-8</p>
+                                <p class="text-xs text-gray-500 mt-1">9 小时前</p>
                             </div>
-                            <div class="mb-6">
-                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">自定义金额</label>
-                                <div class="relative">
-                                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500">¥</span>
-                                    <input type="number" id="custom-amount" placeholder="输入充值金额" class="w-full pl-8 pr-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 focus:outline-none focus:border-solo-500">
-                                </div>
-                            </div>
-                            <button onclick="recharge()" class="w-full py-3 rounded-xl gradient-bg text-white font-semibold hover:shadow-lg transition-all">
-                                立即充值
-                            </button>
                         </div>
-                        
-                        <!-- Balance Info -->
-                        <div class="space-y-6">
-                            <div class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6">
-                                <h4 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">当前余额</h4>
-                                <p class="text-3xl font-bold text-gray-900 dark:text-white">¥<span id="billing-balance">0.00</span></p>
-                                <div class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
-                                    <div class="flex justify-between text-sm mb-2">
-                                        <span class="text-gray-500">本月消费</span>
-                                        <span class="font-medium">¥0.00</span>
-                                    </div>
-                                    <div class="flex justify-between text-sm">
-                                        <span class="text-gray-500">上月消费</span>
-                                        <span class="font-medium">¥0.00</span>
-                                    </div>
-                                </div>
+                        <div class="flex items-start gap-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 transition cursor-pointer">
+                            <div class="w-2 h-2 rounded-full bg-blue-500 mt-2"></div>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-gray-900 dark:text-white">模型上架：PixVerse系列模型上线</p>
+                                <p class="text-xs text-gray-500 mt-1">1 天前</p>
                             </div>
-                            
-                            <div class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6">
-                                <h4 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-4">充值记录</h4>
-                                <div id="recharge-history" class="space-y-3">
-                                    <p class="text-sm text-gray-500 text-center py-4">暂无充值记录</p>
-                                </div>
+                        </div>
+                        <div class="flex items-start gap-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 transition cursor-pointer">
+                            <div class="w-2 h-2 rounded-full bg-orange-500 mt-2"></div>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-gray-900 dark:text-white">通知：优质官转gemini2分组延迟上线</p>
+                                <p class="text-xs text-gray-500 mt-1">2 天前</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 transition cursor-pointer">
+                            <div class="w-2 h-2 rounded-full bg-purple-500 mt-2"></div>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-gray-900 dark:text-white">价格调整：部分模型价格更新</p>
+                                <p class="text-xs text-gray-500 mt-1">3 天前</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 transition cursor-pointer">
+                            <div class="w-2 h-2 rounded-full bg-teal-500 mt-2"></div>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-gray-900 dark:text-white">功能上线：新增模型体验功能</p>
+                                <p class="text-xs text-gray-500 mt-1">5 天前</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 transition cursor-pointer">
+                            <div class="w-2 h-2 rounded-full bg-green-500 mt-2"></div>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-gray-900 dark:text-white">模型上架：deepseek-v4-pro</p>
+                                <p class="text-xs text-gray-500 mt-1">1 周前</p>
                             </div>
                         </div>
                     </div>
                 </div>
-                
-                <!-- Settings Tab -->
-                <div id="settings" class="tab-content">
-                    <div class="max-w-2xl">
-                        <div class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6 mb-6">
-                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">账户信息</h3>
-                            <div class="space-y-4">
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">邮箱</label>
-                                    <input type="email" value="user@example.com" disabled class="w-full px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-500">
-                                </div>
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">用户名</label>
-                                    <input type="text" value="username" class="w-full px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 focus:outline-none focus:border-solo-500">
-                                </div>
-                            </div>
+            </div>
+            
+            <!-- FAQ Section -->
+            <div class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-5 mb-6">
+                <div class="flex items-center gap-2 mb-4">
+                    <div class="w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
+                        <i data-lucide="help-circle" class="w-4 h-4 text-purple-600 dark:text-purple-400"></i>
+                    </div>
+                    <h3 class="font-semibold text-gray-900 dark:text-white">常见问题</h3>
+                </div>
+                <div class="space-y-2">
+                    <div class="faq-item border border-gray-200 dark:border-gray-700 rounded-lg">
+                        <button onclick="toggleFaq(this)" class="w-full flex items-center justify-between p-4 text-left hover:bg-gray-50 dark:hover:bg-gray-800 transition">
+                            <span class="text-sm font-medium text-gray-900 dark:text-white">SOLO API的计费模式是怎样的？</span>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-gray-500 faq-icon transition-transform"></i>
+                        </button>
+                        <div class="faq-content px-4 pb-4">
+                            <p class="text-sm text-gray-600 dark:text-gray-400">我们采用按Token流量计费模式，输入和输出Token分别计价。无最低消费，余额永不过期。支持按量付费和流量包两种方式。</p>
                         </div>
-                        
-                        <div class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6 mb-6">
-                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">安全设置</h3>
-                            <div class="space-y-4">
-                                <div class="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-700">
-                                    <div>
-                                        <p class="font-medium text-gray-900 dark:text-white">修改密码</p>
-                                        <p class="text-sm text-gray-500">定期更换密码以保护账户安全</p>
-                                    </div>
-                                    <button class="px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 text-sm">修改</button>
-                                </div>
-                                <div class="flex items-center justify-between py-3">
-                                    <div>
-                                        <p class="font-medium text-gray-900 dark:text-white">两步验证</p>
-                                        <p class="text-sm text-gray-500">开启后登录时需要额外验证</p>
-                                    </div>
-                                    <button class="px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 text-sm">开启</button>
-                                </div>
-                            </div>
+                    </div>
+                    <div class="faq-item border border-gray-200 dark:border-gray-700 rounded-lg">
+                        <button onclick="toggleFaq(this)" class="w-full flex items-center justify-between p-4 text-left hover:bg-gray-50 dark:hover:bg-gray-800 transition">
+                            <span class="text-sm font-medium text-gray-900 dark:text-white">支持哪些编程语言的调用？</span>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-gray-500 faq-icon transition-transform"></i>
+                        </button>
+                        <div class="faq-content px-4 pb-4">
+                            <p class="text-sm text-gray-600 dark:text-gray-400">支持所有主流编程语言：Python、JavaScript/Node.js、Go、Java、PHP、Ruby、C#等。只需替换Base URL即可快速接入。</p>
                         </div>
-                        
-                        <div class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6">
-                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">通知设置</h3>
-                            <div class="space-y-4">
-                                <label class="flex items-center justify-between cursor-pointer">
-                                    <div>
-                                        <p class="font-medium text-gray-900 dark:text-white">余额不足提醒</p>
-                                        <p class="text-sm text-gray-500">余额低于10元时发送邮件提醒</p>
-                                    </div>
-                                    <input type="checkbox" checked class="w-5 h-5 rounded border-gray-300 text-solo-600 focus:ring-solo-500">
-                                </label>
-                                <label class="flex items-center justify-between cursor-pointer">
-                                    <div>
-                                        <p class="font-medium text-gray-900 dark:text-white">每日用量报告</p>
-                                        <p class="text-sm text-gray-500">每日发送用量统计邮件</p>
-                                    </div>
-                                    <input type="checkbox" class="w-5 h-5 rounded border-gray-300 text-solo-600 focus:ring-solo-500">
-                                </label>
-                            </div>
+                    </div>
+                    <div class="faq-item border border-gray-200 dark:border-gray-700 rounded-lg">
+                        <button onclick="toggleFaq(this)" class="w-full flex items-center justify-between p-4 text-left hover:bg-gray-50 dark:hover:bg-gray-800 transition">
+                            <span class="text-sm font-medium text-gray-900 dark:text-white">如何将现有代码迁移到SOLO API？</span>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-gray-500 faq-icon transition-transform"></i>
+                        </button>
+                        <div class="faq-content px-4 pb-4">
+                            <p class="text-sm text-gray-600 dark:text-gray-400">只需将现有代码中的API Base URL替换为SOLO API的网关地址，保留原有的API Key格式和调用方式，即可无缝迁移。</p>
+                        </div>
+                    </div>
+                    <div class="faq-item border border-gray-200 dark:border-gray-700 rounded-lg">
+                        <button onclick="toggleFaq(this)" class="w-full flex items-center justify-between p-4 text-left hover:bg-gray-50 dark:hover:bg-gray-800 transition">
+                            <span class="text-sm font-medium text-gray-900 dark:text-white">API请求失败怎么办？</span>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-gray-500 faq-icon transition-transform"></i>
+                        </button>
+                        <div class="faq-content px-4 pb-4">
+                            <p class="text-sm text-gray-600 dark:text-gray-400">请检查API Key是否正确、余额是否充足、请求格式是否符合规范。如仍有问题，请联系技术支持获取帮助。</p>
+                        </div>
+                    </div>
+                    <div class="faq-item border border-gray-200 dark:border-gray-700 rounded-lg">
+                        <button onclick="toggleFaq(this)" class="w-full flex items-center justify-between p-4 text-left hover:bg-gray-50 dark:hover:bg-gray-800 transition">
+                            <span class="text-sm font-medium text-gray-900 dark:text-white">如何查看API调用记录和用量？</span>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-gray-500 faq-icon transition-transform"></i>
+                        </button>
+                        <div class="faq-content px-4 pb-4">
+                            <p class="text-sm text-gray-600 dark:text-gray-400">在数据看板页面可以查看账户余额、请求次数、Token消耗等统计数据。更详细的用量明细可在用量统计页面查看。</p>
+                        </div>
+                    </div>
+                    <div class="faq-item border border-gray-200 dark:border-gray-700 rounded-lg">
+                        <button onclick="toggleFaq(this)" class="w-full flex items-center justify-between p-4 text-left hover:bg-gray-50 dark:hover:bg-gray-800 transition">
+                            <span class="text-sm font-medium text-gray-900 dark:text-white">数据安全如何保障？</span>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-gray-500 faq-icon transition-transform"></i>
+                        </button>
+                        <div class="faq-content px-4 pb-4">
+                            <p class="text-sm text-gray-600 dark:text-gray-400">我们采用HTTPS加密传输，API Key采用安全存储，不记录用户请求内容，确保您的数据隐私和安全。</p>
                         </div>
                     </div>
                 </div>
+            </div>
+            
+            <!-- Quick Links -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <a href="javascript:void(0)" onclick="showPage('models')" class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-4 card-hover flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-solo-100 dark:bg-solo-900/30 flex items-center justify-center">
+                        <i data-lucide="boxes" class="w-5 h-5 text-solo-600"></i>
+                    </div>
+                    <span class="text-sm font-medium text-gray-900 dark:text-white">模型广场</span>
+                </a>
+                <a href="javascript:void(0)" onclick="showPage('playground')" class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-4 card-hover flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
+                        <i data-lucide="sparkles" class="w-5 h-5 text-purple-600"></i>
+                    </div>
+                    <span class="text-sm font-medium text-gray-900 dark:text-white">模型体验</span>
+                </a>
+                <a href="javascript:void(0)" onclick="showPage('docs')" class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-4 card-hover flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
+                        <i data-lucide="book-open" class="w-5 h-5 text-green-600"></i>
+                    </div>
+                    <span class="text-sm font-medium text-gray-900 dark:text-white">API 文档</span>
+                </a>
+                <a href="javascript:void(0)" onclick="showPage('wallet')" class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-4 card-hover flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center">
+                        <i data-lucide="credit-card" class="w-5 h-5 text-orange-600"></i>
+                    </div>
+                    <span class="text-sm font-medium text-gray-900 dark:text-white">充值</span>
+                </a>
             </div>
         </main>
-    </div>
-    
-    <!-- Create API Key Modal -->
-    <div id="create-key-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
-        <div class="bg-white dark:bg-gray-900 rounded-2xl p-6 w-full max-w-md mx-4">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">创建API Key</h3>
-            <div class="mb-4">
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">名称（可选）</label>
-                <input type="text" id="key-name" placeholder="例如：生产环境" class="w-full px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 focus:outline-none focus:border-solo-500">
-            </div>
-            <div class="flex gap-3">
-                <button onclick="closeModal()" class="flex-1 py-2 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800">取消</button>
-                <button onclick="confirmCreateKey()" class="flex-1 py-2 rounded-lg gradient-bg text-white">创建</button>
-            </div>
-        </div>
-    </div>
-    
-    <!-- Show Key Modal -->
-    <div id="show-key-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
-        <div class="bg-white dark:bg-gray-900 rounded-2xl p-6 w-full max-w-lg mx-4">
-            <div class="flex items-center gap-3 mb-4">
-                <div class="w-10 h-10 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-                    <i data-lucide="check" class="w-5 h-5 text-green-600"></i>
-                </div>
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">API Key创建成功</h3>
-            </div>
-            <p class="text-sm text-gray-500 mb-4">请立即复制您的API Key，此密钥只会显示一次。</p>
-            <div class="bg-gray-100 dark:bg-gray-800 rounded-lg p-4 mb-4">
-                <code id="new-api-key" class="text-sm break-all"></code>
-            </div>
-            <button onclick="copyKey()" class="w-full py-2 rounded-lg gradient-bg text-white mb-2">复制密钥</button>
-            <button onclick="closeShowKeyModal()" class="w-full py-2 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800">完成</button>
-        </div>
     </div>
     
     <script>
@@ -518,243 +524,168 @@
             html.classList.toggle('dark');
             const isDark = html.classList.contains('dark');
             localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            lucide.createIcons();
         });
         
-        // Tab Navigation
-        function showTab(tabName) {
-            // Hide all tabs
-            document.querySelectorAll('.tab-content').forEach(tab => {
-                tab.classList.remove('active');
-            });
+        // Sidebar Toggle (mobile)
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebar = document.getElementById('sidebar');
+        
+        sidebarToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('-translate-x-full');
+        });
+        
+        // Greeting based on time
+        function updateGreeting() {
+            const hour = new Date().getHours();
+            const greetingText = document.getElementById('greeting-text');
+            const greetingEmoji = document.getElementById('greeting-emoji');
             
-            // Show selected tab
-            document.getElementById(tabName).classList.add('active');
+            if (hour >= 5 && hour < 12) {
+                greetingText.textContent = '早上好';
+                greetingEmoji.textContent = '👋';
+            } else if (hour >= 12 && hour < 18) {
+                greetingText.textContent = '下午好';
+                greetingEmoji.textContent = '👋';
+            } else {
+                greetingText.textContent = '晚上好';
+                greetingEmoji.textContent = '👋';
+            }
+        }
+        updateGreeting();
+        
+        // Data from localStorage
+        let balance = parseFloat(localStorage.getItem('solo_balance') || '0');
+        let consumption = parseFloat(localStorage.getItem('solo_consumption') || '0');
+        let requests = parseInt(localStorage.getItem('solo_requests') || '0');
+        let tokens = parseInt(localStorage.getItem('solo_tokens') || '0');
+        
+        function updateDataDisplay() {
+            document.getElementById('balance').textContent = balance.toFixed(2);
+            document.getElementById('consumption').textContent = consumption.toFixed(2);
+            document.getElementById('requests').textContent = requests;
+            document.getElementById('tokens').textContent = tokens;
+        }
+        updateDataDisplay();
+        
+        function refreshData() {
+            // Simulate refresh animation
+            const refreshBtn = document.querySelector('[onclick="refreshData()"]');
+            refreshBtn.querySelector('i').classList.add('animate-spin');
             
-            // Update sidebar active state
-            document.querySelectorAll('.sidebar-item').forEach(item => {
-                item.classList.remove('active');
-            });
-            event.target.closest('.sidebar-item').classList.add('active');
-            
-            // Update page title
-            const titles = {
-                'overview': '控制台',
-                'keys': 'API Keys',
-                'usage': '用量统计',
-                'billing': '账单充值',
-                'settings': '账户设置'
-            };
-            document.getElementById('page-title').textContent = titles[tabName];
+            setTimeout(() => {
+                updateDataDisplay();
+                refreshBtn.querySelector('i').classList.remove('animate-spin');
+            }, 500);
         }
         
-        // API Keys Management
-        let apiKeys = JSON.parse(localStorage.getItem('solo_api_keys') || '[]');
+        // Calendar
+        let currentDate = new Date();
+        let checkedDays = JSON.parse(localStorage.getItem('solo_checked_days') || '{}');
         
-        function renderApiKeys() {
-            const container = document.getElementById('api-keys-list');
-            if (apiKeys.length === 0) {
-                container.innerHTML = `
-                    <div class="text-center py-12 text-gray-500">
-                        <i data-lucide="key" class="w-12 h-12 mx-auto mb-4 opacity-50"></i>
-                        <p>暂无API Keys，点击上方按钮创建</p>
-                    </div>
-                `;
-            } else {
-                container.innerHTML = apiKeys.map((key, index) => `
-                    <div class="flex items-center justify-between p-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-lg bg-solo-100 dark:bg-solo-900/30 flex items-center justify-center">
-                                <i data-lucide="key" class="w-5 h-5 text-solo-600"></i>
-                            </div>
-                            <div>
-                                <p class="font-medium text-gray-900 dark:text-white">${key.name || '未命名'}</p>
-                                <p class="text-sm text-gray-500">${key.key.substring(0, 8)}...${key.key.substring(-4)}</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <span class="text-xs text-gray-500">${key.created}</span>
-                            <button onclick="deleteKey(${index})" class="p-2 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg text-red-500">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                            </button>
-                        </div>
-                    </div>
-                `).join('');
+        function renderCalendar() {
+            const grid = document.getElementById('calendar-grid');
+            const monthLabel = document.getElementById('calendar-month');
+            
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            
+            monthLabel.textContent = `${year}年${month + 1}月`;
+            
+            // Get first day of month and total days
+            const firstDay = new Date(year, month, 1).getDay();
+            const totalDays = new Date(year, month + 1, 0).getDate();
+            
+            // Get today
+            const today = new Date();
+            const isCurrentMonth = today.getFullYear() === year && today.getMonth() === month;
+            
+            let html = '';
+            
+            // Empty cells for days before first day
+            for (let i = 0; i < firstDay; i++) {
+                html += '<div class="calendar-day p-2 text-center text-gray-400 dark:text-gray-600"></div>';
             }
+            
+            // Days of month
+            for (let day = 1; day <= totalDays; day++) {
+                const dateKey = `${year}-${month + 1}-${day}`;
+                const isChecked = checkedDays[dateKey];
+                const isToday = isCurrentMonth && day === today.getDate();
+                
+                let classes = 'calendar-day p-2 text-center rounded-lg cursor-pointer text-sm';
+                if (isChecked) classes += ' checked';
+                if (isToday) classes += ' today';
+                
+                html += `<div class="${classes}" onclick="toggleCheck(${year}, ${month}, ${day})">${day}</div>`;
+            }
+            
+            grid.innerHTML = html;
+            
+            // Update sign count
+            const monthKey = `${year}-${month + 1}`;
+            const count = Object.keys(checkedDays).filter(k => k.startsWith(monthKey)).length;
+            document.getElementById('sign-count').textContent = count;
+        }
+        
+        function toggleCheck(year, month, day) {
+            const dateKey = `${year}-${month + 1}-${day}`;
+            
+            if (checkedDays[dateKey]) {
+                delete checkedDays[dateKey];
+            } else {
+                checkedDays[dateKey] = true;
+                // Bonus: add small amount to balance for signing in
+                balance += 0.01;
+                localStorage.setItem('solo_balance', balance.toString());
+                updateDataDisplay();
+            }
+            
+            localStorage.setItem('solo_checked_days', JSON.stringify(checkedDays));
+            renderCalendar();
+        }
+        
+        function prevMonth() {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            renderCalendar();
+        }
+        
+        function nextMonth() {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            renderCalendar();
+        }
+        
+        function goToToday() {
+            currentDate = new Date();
+            renderCalendar();
+        }
+        
+        renderCalendar();
+        
+        // FAQ Toggle
+        function toggleFaq(button) {
+            const item = button.parentElement;
+            item.classList.toggle('open');
             lucide.createIcons();
         }
         
-        function createApiKey() {
-            document.getElementById('create-key-modal').classList.remove('hidden');
-            document.getElementById('create-key-modal').classList.add('flex');
+        // Page navigation (placeholder)
+        function showPage(page) {
+            // For now, just show alert - in real implementation would navigate
+            const pages = {
+                'wallet': '钱包',
+                'tokens': 'API令牌',
+                'settings': '个人设置',
+                'models': '模型广场',
+                'playground': '模型体验',
+                'contact': '联系我们',
+                'docs': 'API文档'
+            };
+            alert(`即将跳转到: ${pages[page]}`);
         }
         
-        function closeModal() {
-            document.getElementById('create-key-modal').classList.add('hidden');
-            document.getElementById('create-key-modal').classList.remove('flex');
-            document.getElementById('key-name').value = '';
-        }
-        
-        function confirmCreateKey() {
-            const name = document.getElementById('key-name').value;
-            const key = 'sk-solo-' + Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
-            
-            apiKeys.push({
-                name: name,
-                key: key,
-                created: new Date().toLocaleDateString('zh-CN')
-            });
-            
-            localStorage.setItem('solo_api_keys', JSON.stringify(apiKeys));
-            
-            closeModal();
-            
-            // Show the new key
-            document.getElementById('new-api-key').textContent = key;
-            document.getElementById('show-key-modal').classList.remove('hidden');
-            document.getElementById('show-key-modal').classList.add('flex');
-            
-            renderApiKeys();
-        }
-        
-        function closeShowKeyModal() {
-            document.getElementById('show-key-modal').classList.add('hidden');
-            document.getElementById('show-key-modal').classList.remove('flex');
-        }
-        
-        function copyKey() {
-            const key = document.getElementById('new-api-key').textContent;
-            navigator.clipboard.writeText(key);
-            alert('已复制到剪贴板');
-        }
-        
-        function deleteKey(index) {
-            if (confirm('确定要删除这个API Key吗？')) {
-                apiKeys.splice(index, 1);
-                localStorage.setItem('solo_api_keys', JSON.stringify(apiKeys));
-                renderApiKeys();
-            }
-        }
-        
-        // Billing
-        let balance = parseFloat(localStorage.getItem('solo_balance') || '0');
-        
-        function updateBalance() {
-            document.getElementById('balance').textContent = balance.toFixed(2);
-            document.getElementById('billing-balance').textContent = balance.toFixed(2);
-        }
-        
-        function selectAmount(amount) {
-            document.querySelectorAll('.amount-btn').forEach(btn => {
-                btn.classList.remove('border-solo-500', 'bg-solo-50', 'dark:bg-solo-900/20');
-                btn.classList.add('border-gray-200', 'dark:border-gray-700');
-            });
-            event.currentTarget.classList.remove('border-gray-200', 'dark:border-gray-700');
-            event.currentTarget.classList.add('border-solo-500', 'bg-solo-50', 'dark:bg-solo-900/20');
-            document.getElementById('custom-amount').value = amount;
-        }
-        
-        function recharge() {
-            const amount = parseFloat(document.getElementById('custom-amount').value);
-            if (!amount || amount <= 0) {
-                alert('请输入有效的充值金额');
-                return;
-            }
-            
-            // Simulate recharge
-            balance += amount;
-            localStorage.setItem('solo_balance', balance.toString());
-            
-            // Add to history
-            const history = document.getElementById('recharge-history');
-            const newRecord = document.createElement('div');
-            newRecord.className = 'flex items-center justify-between py-2 border-b border-gray-100 dark:border-gray-800 last:border-0';
-            newRecord.innerHTML = `
-                <div>
-                    <p class="text-sm font-medium text-gray-900 dark:text-white">充值 ¥${amount}</p>
-                    <p class="text-xs text-gray-500">${new Date().toLocaleString('zh-CN')}</p>
-                </div>
-                <span class="text-sm text-green-600">+¥${amount.toFixed(2)}</span>
-            `;
-            
-            if (history.querySelector('p')) {
-                history.innerHTML = '';
-            }
-            history.insertBefore(newRecord, history.firstChild);
-            
-            updateBalance();
-            alert(`成功充值 ¥${amount.toFixed(2)}`);
-        }
-        
-        // Charts
-        function initCharts() {
-            // Usage Chart
-            const usageCtx = document.getElementById('usageChart').getContext('2d');
-            new Chart(usageCtx, {
-                type: 'line',
-                data: {
-                    labels: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
-                    datasets: [{
-                        label: 'Token使用量',
-                        data: [0, 0, 0, 0, 0, 0, 0],
-                        borderColor: '#0ea5e9',
-                        backgroundColor: 'rgba(14, 165, 233, 0.1)',
-                        fill: true,
-                        tension: 0.4
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            display: false
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            grid: {
-                                color: 'rgba(0, 0, 0, 0.05)'
-                            }
-                        },
-                        x: {
-                            grid: {
-                                display: false
-                            }
-                        }
-                    }
-                }
-            });
-            
-            // Model Chart
-            const modelCtx = document.getElementById('modelChart').getContext('2d');
-            new Chart(modelCtx, {
-                type: 'doughnut',
-                data: {
-                    labels: ['GPT-4o', 'Claude 3.5', 'Gemini', '其他'],
-                    datasets: [{
-                        data: [0, 0, 0, 0],
-                        backgroundColor: ['#0ea5e9', '#8b5cf6', '#10b981', '#f59e0b']
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            position: 'bottom'
-                        }
-                    }
-                }
-            });
-        }
-        
-        // Initialize
-        document.addEventListener('DOMContentLoaded', () => {
-            renderApiKeys();
-            updateBalance();
-            initCharts();
-        });
+        // Re-render icons after dynamic content
+        lucide.createIcons();
     </script>
 </body>
 </html>
